@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' https://*.hdslb.com https://*.biliimg.com; style-src 'self' 'unsafe-inline'; script-src 'self';"
+    />
+    <title>鸣潮跟跑助手 · 启动器</title>
+    <link rel="stylesheet" href="panel.css" />
+    <link rel="stylesheet" href="home.css" />
+    <script src="update-view.js" defer></script>
+  </head>
+  <body>
+    <!-- 分页用纯 CSS：radio 必须排在 #shell 前面，导航项靠 label 的 for 关联。
+         切换逻辑不经过脚本，分页行为和回归用例保持一致。 -->
+    <input class="rail-radio" type="radio" name="nav" id="tab-home" checked />
+    <input class="rail-radio" type="radio" name="nav" id="tab-bearing" />
+    <input class="rail-radio" type="radio" name="nav" id="tab-window" />
+    <input class="rail-radio" type="radio" name="nav" id="tab-hotkeys" />
+
+    <!-- 图标一律内联成 SVG symbol：不引外部字体和图片资源，符合 CSP 的 self 限制 -->
+    <svg class="glyph-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="p-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M14.8 9.2l-1.4 3.8-3.8 1.4 1.4-3.8z" /></symbol>
+      <symbol id="p-play" viewBox="0 0 24 24"><path d="M7 4.8l12 7.2-12 7.2z" /></symbol>
+      <symbol id="p-window" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5" /><path d="M3.5 10h17M7.5 7.5h3" /></symbol>
+      <symbol id="p-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2" /><path d="M6 9.5h1M9.5 9.5h1M13 9.5h1M16.5 9.5h1M6 13h1M9.5 13h1M13 13h1M16.5 13h1M8 16.5h8" /></symbol>
+      <symbol id="p-video" viewBox="0 0 24 24"><rect x="2.5" y="6" width="14" height="12" rx="2" /><path d="M16.5 11l5-2.6v7.2l-5-2.6z" /></symbol>
+      <symbol id="p-sliders" viewBox="0 0 24 24"><path d="M4 6.5h6M14 6.5h6M4 12.5h11M19 12.5h1M4 18.5h4M12 18.5h8" /><circle cx="12" cy="6.5" r="2" /><circle cx="17" cy="12.5" r="2" /><circle cx="10" cy="18.5" r="2" /></symbol>
+      <symbol id="p-warn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v5.5" /><path d="M12 16h.01" /></symbol>
+      <symbol id="p-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M12 6.5V12l4 2.5" /></symbol>
+      <symbol id="p-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-6 6.5-10.5a6.5 6.5 0 0 0-13 0C5.5 15 12 21 12 21z" /><circle cx="12" cy="10.5" r="2.3" /></symbol>
+      <symbol id="p-eye" viewBox="0 0 24 24"><path d="M4 12c2.2-3.6 4.8-5.4 8-5.4s5.8 1.8 8 5.4c-2.2 3.6-4.8 5.4-8 5.4S6.2 15.6 4 12z" /><circle cx="12" cy="12" r="2.6" /></symbol>
+      <symbol id="p-cursor" viewBox="0 0 24 24"><path d="M6.5 3.5l12.5 7.6-5.8 1.2-2.7 5.4z" /></symbol>
+      <symbol id="p-volume" viewBox="0 0 24 24"><path d="M3.5 9.5h3.5L12 5v14L7 14.5H3.5z" /><path d="M15 9.5a3.6 3.6 0 0 1 0 5M17.8 6.8a7.4 7.4 0 0 1 0 10.4" /></symbol>
+      <symbol id="p-resume" viewBox="0 0 24 24"><path d="M5 5.5l9.5 6.5L5 18.5z" /><path d="M18.5 5.5v13" /></symbol>
+      <symbol id="p-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /><path d="M12 1.5v4.5M12 18v4.5M1.5 12H6M18 12h4.5" /></symbol>
+      <symbol id="p-link" viewBox="0 0 24 24"><path d="M9.5 14.5a4.2 4.2 0 0 0 6 0l2.8-2.8a4.2 4.2 0 0 0-6-6l-1.4 1.4" /><path d="M14.5 9.5a4.2 4.2 0 0 0-6 0l-2.8 2.8a4.2 4.2 0 0 0 6 6l1.4-1.4" /></symbol>
+      <symbol id="p-next" viewBox="0 0 24 24"><path d="M3.5 7.5h13M12.5 3.5l4 4-4 4" /><path d="M3.5 16.5h13M12.5 12.5l4 4-4 4" /></symbol>
+      <symbol id="p-account" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2" /><path d="M4.8 20.5v-1.8A4.7 4.7 0 0 1 9.5 14h5a4.7 4.7 0 0 1 4.7 4.7v1.8" /></symbol>
+      <symbol id="p-update" viewBox="0 0 24 24"><path d="M19.5 11.5A7.7 7.7 0 0 0 6.4 7.2" /><path d="M4.5 12.5a7.7 7.7 0 0 0 13.1 4.3" /><path d="M20.5 4.5v5.5H15" /><path d="M3.5 19.5V14H9" /></symbol>
+    </svg>
+
+    <div id="shell">
+      <aside class="rail">
+        <div class="rail-logo">
+          <img class="logo-glyph" src="../../../build/icon.ico" width="23" height="23" alt="" />
+          <strong class="logo-word">鸣潮跟跑助手</strong>
+        </div>
+
+        <nav class="rail-list" aria-label="启动器导航">
+          <label class="rail-link" for="tab-home" title="启动">
+            <svg class="glyph" aria-hidden="true"><use href="#p-play"></use></svg><span>启动</span>
+          </label>
+          <label class="rail-link" for="tab-bearing" title="方位标定">
+            <svg class="glyph" aria-hidden="true"><use href="#p-compass"></use></svg><span>方位标定</span>
+          </label>
+          <label class="rail-link" for="tab-window" title="浮窗设置">
+            <svg class="glyph" aria-hidden="true"><use href="#p-window"></use></svg><span>浮窗设置</span>
+          </label>
+          <label class="rail-link" for="tab-hotkeys" title="快捷键">
+            <svg class="glyph" aria-hidden="true"><use href="#p-keyboard"></use></svg><span>快捷键</span>
+          </label>
+        </nav>
+
+        <div class="rail-foot"><span class="field-version" id="ver"></span></div>
+      </aside>
+
+      <section class="stage">
+        <header class="viewbar">
+          <button id="btnUpdate" class="upgrade-trigger" type="button" aria-haspopup="dialog" aria-controls="updateDialog">
+            <svg class="glyph" aria-hidden="true"><use href="#p-update"></use></svg>
+            <span id="updateTriggerText">软件更新</span>
+          </button>
+          <button id="btnLogin" class="profile" type="button" title="登录 B 站">
+            <svg class="glyph" aria-hidden="true"><use href="#p-account"></use></svg>
+            <span id="accountLine">登录 B 站</span>
+          </button>
+        </header>
+
+        <!-- 提权条放在分页容器之外，任何一页都显示 -->
+        <div class="shared-notes">
+          <div id="elevBanner" class="admin-banner" hidden>
+            <svg class="glyph"><use href="#p-warn"></use></svg>
+            <span id="elevBannerText"></span>
+            <button id="btnElevate" class="micro">以管理员身份重启</button>
+          </div>
+        </div>
+
+        <div class="scroller">
+          <main class="view view-home" aria-labelledby="home-title">
+            <header class="intro-heading">
+              <h1 id="home-title">启动跟跑</h1>
+              <span id="floatState" class="chip off" role="status">浮窗未启动</span>
+            </header>
+
+            <section class="video-card" aria-labelledby="video-heading">
+              <div class="video-row">
+                <h2 id="video-heading"><label for="url">攻略视频链接</label></h2>
+                <form id="launchForm" class="start-form">
+                  <div class="start-input">
+                    <svg class="glyph" aria-hidden="true"><use href="#p-link"></use></svg>
+                    <input id="url" type="text" placeholder="粘贴 B 站链接或 BV 号" aria-describedby="link-formats" autocomplete="off" spellcheck="false" />
+                  </div>
+                  <button id="btnLaunch" class="solid" type="submit"><svg class="glyph" aria-hidden="true"><use href="#p-play"></use></svg><span id="launchLabel">打开浮窗</span></button>
+                </form>
+                <p class="format-list" id="link-formats">也支持 av 号、b23.tv 短链和带分 P 的链接。</p>
+                <div id="playingControls" class="running-controls" hidden>
+                  <span id="videoMeta" class="video-info"></span>
+                  <label for="part">分 P</label>
+                  <select id="part" class="dropdown" disabled></select>
+                  <button id="btnStop" class="compact" type="button" disabled>关闭浮窗</button>
+                </div>
+              </div>
+
+              <section id="resumeBar" class="intro-history" aria-labelledby="resume-heading" hidden>
+                <div class="resume-thumb" aria-hidden="true"><svg class="glyph"><use href="#p-video"></use></svg><img id="resumeCover" alt="" width="112" height="63" referrerpolicy="no-referrer" hidden /></div>
+                <div class="resume-text">
+                  <h2 id="resume-heading">上次看到</h2>
+                  <p id="resumeInfo" class="resume-title"></p>
+                  <div class="resume-info"><span id="resumePart"></span><span id="resumeWhen"></span></div>
+                </div>
+                <button id="btnResume" type="button">继续观看<svg class="glyph" aria-hidden="true"><use href="#p-next"></use></svg></button>
+              </section>
+            </section>
+
+            <section class="map-card" aria-labelledby="map-heading">
+              <div class="map-text">
+                <h2 id="map-heading">小地图方位</h2>
+                <dl class="marker-legend">
+                  <div><dt class="keycap-arrow">红箭头</dt><dd>攻略里角色的行进方向</dd></div>
+                  <div><dt class="preview-key">绿弧</dt><dd>攻略里的镜头朝向</dd></div>
+                </dl>
+                <button class="link-button" type="button" data-open-pane="tab-bearing">设置方位标记<svg class="glyph" aria-hidden="true"><use href="#p-next"></use></svg></button>
+              </div>
+              <svg class="map-figure" viewBox="0 0 330 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="视频小地图的方向标记显示在游戏小地图上">
+                <defs>
+                  <radialGradient id="coneWash" cx="0" cy="0" r="45" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#ffffff" stop-opacity="0.38" />
+                    <stop offset="1" stop-color="#ffffff" stop-opacity="0.08" />
+                  </radialGradient>
+                  <linearGradient id="arrowPaint" x1="0" y1="-15" x2="0" y2="-44" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#b8141f" />
+                    <stop offset="0.58" stop-color="#f52c2c" />
+                    <stop offset="1" stop-color="#ff6b55" />
+                  </linearGradient>
+                  <radialGradient id="arcTint" cx="0" cy="0" r="54" gradientUnits="userSpaceOnUse">
+                    <stop offset="0.82" stop-color="#9df3bd" />
+                    <stop offset="0.905" stop-color="#3ecb74" />
+                    <stop offset="1" stop-color="#25a857" />
+                  </radialGradient>
+                </defs>
+                <g transform="translate(78 66)">
+                  <circle class="arrow-dial" r="42" />
+                  <path fill="url(#coneWash)" transform="rotate(-52)" d="M0 0L-31.8-26.1A41 41 0 0 1 25.2-32.1Z" />
+                  <path class="arrow-player" transform="rotate(35)" d="M0-13L6.8 7.5 0 3-6.8 7.5Z" />
+                </g>
+                <text class="arrow-caption" x="78" y="136">视频里的小地图</text>
+                <path class="arrow-link" d="M136 66H184" />
+                <path class="arrow-link-head" d="M181 60.5l6.5 5.5-6.5 5.5" />
+                <g transform="translate(252 66)">
+                  <circle class="arrow-ring" r="46" />
+                  <circle class="arrow-dial" r="33" />
+                  <path class="arrow-player" transform="rotate(-105) scale(0.82)" d="M0-13L6.8 7.5 0 3-6.8 7.5Z" />
+                  <path class="arrow-arc" fill="url(#arcTint)" transform="rotate(-47)" d="M-21.4-37.6A42 42 0 0 1-6.4-44.6Q-2.6-45.2 0-48.3Q2.6-45.2 6.4-44.6A42 42 0 0 1 21.4-37.6A1.2 1.2 0 0 1 20.3-35.6A58.4 58.4 0 0 0-20.3-35.6A1.2 1.2 0 0 1-21.4-37.6Z" />
+                  <g class="arrow-marker" transform="rotate(35)">
+                    <path class="arrow-body" fill="url(#arrowPaint)" d="M-1.3-16.5L-2.9-33.4L-6.4-30.2L0-43L6.4-30.2L2.9-33.4L1.3-16.5Z" />
+                    <path class="arrow-gloss" d="M0-43L-6.4-30.2L-2.9-33.4L-1.3-16.5H0Z" />
+                  </g>
+                </g>
+                <text class="arrow-caption" x="252" y="136">你的小地图</text>
+              </svg>
+            </section>
+
+            <div class="intro-keys" role="group" aria-label="常用快捷键">
+              <span>播放 / 暂停 <kbd id="homePlayKey">Alt+空格</kbd></span>
+              <span>显示 / 隐藏浮窗 <kbd id="homeHideKey">Alt+H</kbd></span>
+              <button class="link-button" type="button" data-open-pane="tab-hotkeys">修改快捷键</button>
+            </div>
+            <details class="intro-guide">
+              <summary>游戏里看不到浮窗？</summary>
+              <p>在鸣潮的「设置 → 图像 → 显示模式」选择「窗口化」或「无边框」。如果已经隐藏了浮窗，可用上方的显示快捷键找回。</p>
+            </details>
+          </main>
+
+          <!-- ================= 方位标定 ================= -->
+          <div class="view view-heading" aria-labelledby="bearing-heading">
+            <div class="view-head"><h1 id="bearing-heading">方位标定</h1></div>
+            <section class="tile" aria-labelledby="video-map-heading">
+              <div class="tile-head">
+                <span class="tile-icon"><svg class="glyph" aria-hidden="true"><use href="#p-target"></use></svg></span>
+                <div class="tile-heading"><h2 id="video-map-heading">攻略里的小地图</h2></div>
+              </div>
+              <div class="tile-body">
+                <div class="layout-menu">
+                  <label for="bearingLayout">视频布局</label>
+                  <select id="bearingLayout" class="dropdown"></select>
+                  <button id="btnLayoutDefault" class="compact">设为启动默认</button>
+                </div>
+                <div class="layout-line">
+                  <button id="btnNewLayout" class="compact">新增布局</button>
+                  <button id="btnPickRoi" class="compact">调整范围</button>
+                  <button id="btnRenameLayout" class="compact">重命名</button>
+                  <button id="btnDeleteLayout" class="plain compact critical">删除布局</button>
+                </div>
+                <form id="layoutNameForm" class="layout-line" hidden>
+                  <input id="layoutName" type="text" maxlength="40" spellcheck="false" aria-label="布局名称" placeholder="布局名称或 UP 主昵称" required />
+                  <button id="btnSaveLayoutName" type="submit" class="compact">去框选</button>
+                  <button id="btnCancelLayoutName" type="button" class="plain compact">取消</button>
+                </form>
+                <p id="layoutStatus" class="hint" aria-live="polite"></p>
+                <details class="option-hint"><summary>识别工具</summary>
+                  <div class="toolbar-row">
+                    <button id="btnAutoCenter" class="compact">重新对准圆心</button>
+                    <button id="btnDumpRoi" class="compact">抓一帧核对</button>
+                    <button id="btnOpenDump" class="compact">打开导出位置</button>
+                  </div>
+                </details>
+              </div>
+            </section>
+            <section class="tile" aria-labelledby="game-map-heading">
+              <div class="tile-head">
+                <span class="tile-icon"><svg class="glyph" aria-hidden="true"><use href="#p-compass"></use></svg></span>
+                <div class="tile-heading"><h2 id="game-map-heading">游戏里的标记</h2></div>
+              </div>
+              <div class="tile-body">
+                <label class="option" for="setBearing">
+                  <span class="option-text"><strong>显示方位箭头</strong><small>显示角色的行进方向，关掉时停止识别角色箭头。</small></span>
+                  <span class="toggle"><input type="checkbox" id="setBearing" /></span>
+                </label>
+                <label class="option" for="setBearingView">
+                  <span class="option-text"><strong>显示镜头朝向绿弧</strong><small>从视频小地图识别镜头朝向，关掉时停止扇形扫描。</small></span>
+                  <span class="toggle"><input type="checkbox" id="setBearingView" /></span>
+                </label>
+                <div class="option">
+                  <label class="option-text" for="setBearingSize"><strong>标记大小</strong></label>
+                  <span class="option-control"><input type="range" id="setBearingSize" min="60" max="240" step="5" /><span class="field-value" id="sizeVal">110</span></span>
+                </div>
+                <div class="option">
+                  <span class="option-text"><strong>屏幕位置</strong><small>将标记拖到你的游戏小地图，再锁定位置。</small></span>
+                  <button id="btnPlace" class="step-button">摆放方位标记</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- ================= 浮窗控制 ================= -->
+          <div class="view view-window">
+            <div class="view-head">
+              <h1>浮窗设置</h1>
+            </div>
+
+            <section class="tile">
+              <div class="tile-head">
+                <span class="tile-icon"><svg class="glyph"><use href="#p-window"></use></svg></span>
+                <div class="tile-heading">
+                  <h2>窗口行为</h2>
+                </div>
+              </div>
+              <div class="tile-body">
+                <label class="option" for="setResumeOnLaunch">
+                  <span class="option-icon"><svg class="glyph"><use href="#p-resume"></use></svg></span>
+                  <span class="option-text"><strong>启动时续播</strong><small>打开助手时继续上次看的分 P。</small></span>
+                  <span class="toggle"><input type="checkbox" id="setResumeOnLaunch" /></span>
+                </label>
+                <label class="option" for="setImmersion">
+                  <span class="option-icon"><svg class="glyph"><use href="#p-video"></use></svg></span>
+                  <span class="option-text"><strong>纯视频沉浸模式</strong><small id="immersionHint">Alt+I 切换。只显示视频，鼠标穿透，退出后恢复窗口。</small></span>
+                  <span class="toggle"><input type="checkbox" id="setImmersion" /></span>
+                </label>
+                <label class="option" for="setHoverFade">
+                  <span class="option-icon"><svg class="glyph"><use href="#p-eye"></use></svg></span>
+                  <span class="option-text"><strong>鼠标移入自动变淡</strong><small>沉浸模式下，鼠标移入时降至 10% 不透明度。</small></span>
+                  <span class="toggle"><input type="checkbox" id="setHoverFade" /></span>
+                </label>
+                <label class="option" for="setCloseToTray">
+                  <span class="option-icon"><svg class="glyph" aria-hidden="true"><use href="#p-window"></use></svg></span>
+                  <span class="option-text"><strong>关闭启动器时缩到托盘</strong><small>从系统托盘重新打开启动器或退出助手。</small></span>
+                  <span class="toggle"><input type="checkbox" id="setCloseToTray" /></span>
+                </label>
+                <label class="option" for="setPin">
+                  <span class="option-icon"><svg class="glyph"><use href="#p-pin"></use></svg></span>
+                  <span class="option-text"><strong>窗口置顶</strong><small>浮窗保持在游戏上方。</small></span>
+                  <span class="toggle"><input type="checkbox" id="setPin" /></span>
+                </label>
+                <label class="option" for="setPass">
+                  <span class="option-icon"><svg class="glyph"><use href="#p-cursor"></use></svg></span>
+                  <span class="option-text"><strong>鼠标穿透</strong><small>让鼠标点击直接落到游戏里。</small></span>
+                  <span class="toggle"><input type="checkbox" id="setPass" /></span>
+                </label>
+              </div>
+            </section>
+
+            <section class="tile" aria-labelledby="media-overlay-heading">
+              <div class="tile-head">
+                <span class="tile-icon"><svg class="glyph" aria-hidden="true"><use href="#p-video"></use></svg></span>
+                <div class="tile-heading"><h2 id="media-overlay-heading">弹幕与字幕</h2></div>
+              </div>
+              <div class="tile-body">
+                <label class="option" for="setDanmaku">
+                  <span class="option-text"><strong>全屏弹幕投影</strong><small>在浮窗所在屏幕显示 B 站弹幕，跟随播放进度。</small></span>
+                  <span class="toggle"><input type="checkbox" id="setDanmaku" /></span>
+                </label>
+                <div class="option">
+                  <label class="option-text" for="setDanmakuOpacity"><strong>弹幕不透明度</strong></label>
+                  <span class="option-control"><input type="range" id="setDanmakuOpacity" min="10" max="100" step="5" /><span class="field-value" id="danmakuOpacityVal">80%</span></span>
+                </div>
+                <div class="option">
+                  <label class="option-text" for="setDanmakuScale"><strong>弹幕字号</strong></label>
+                  <span class="option-control"><input type="range" id="setDanmakuScale" min="50" max="200" step="10" /><span class="field-value" id="danmakuScaleVal">100%</span></span>
+                </div>
+                <label class="option" for="setSubtitle">
+                  <span class="option-text"><strong>底部字幕</strong><small>将可用的 B 站视频字幕显示在屏幕底部。</small></span>
+                  <span class="toggle"><input type="checkbox" id="setSubtitle" /></span>
+                </label>
+              </div>
+            </section>
+
+            <section class="tile">
+              <div class="tile-head">
+                <span class="tile-icon"><svg class="glyph"><use href="#p-sliders"></use></svg></span>
+                <div class="tile-heading">
+                  <h2>显示与声音</h2>
+                </div>
+              </div>
+              <div class="tile-body">
+                <div class="option">
+                  <span class="option-icon"><svg class="glyph"><use href="#p-eye"></use></svg></span>
+                  <label class="option-text" for="setOpacity"><strong>不透明度</strong></label>
+                  <span class="option-control">
+                    <input type="range" id="setOpacity" min="30" max="100" step="1" />
+                    <span class="field-value" id="opacityVal">100%</span>
+                  </span>
+                </div>
+                <div class="option">
+                  <span class="option-icon"><svg class="glyph"><use href="#p-volume"></use></svg></span>
+                  <label class="option-text" for="setVolume"><strong>视频音量</strong></label>
+                  <span class="option-control">
+                    <input type="range" id="setVolume" min="0" max="100" step="1" />
+                    <span class="field-value" id="volumeVal">100%</span>
+                  </span>
+                </div>
+
+              </div>
+            </section>
+
+            <section class="tile">
+              <div class="tile-head">
+                <span class="tile-icon"><svg class="glyph"><use href="#p-play"></use></svg></span>
+                <div class="tile-heading">
+                  <h2>播放倍速</h2>
+                </div>
+              </div>
+              <div class="tile-body">
+                <div class="option">
+                  <span class="option-icon"><svg class="glyph"><use href="#p-clock"></use></svg></span>
+                  <span class="option-text"><strong><label for="setHoldRate">长按临时倍速</label></strong><small id="holdRateHint">按住 F8 使用这个倍速，松开恢复。</small></span>
+                  <span class="option-control">
+                    <select id="setHoldRate" class="dropdown">
+                      <option value="1.25">1.25 倍</option>
+                      <option value="1.5">1.5 倍</option>
+                      <option value="2" selected>2 倍</option>
+                      <option value="2.5">2.5 倍</option>
+                      <option value="3">3 倍</option>
+                    </select>
+                  </span>
+                </div>
+                <p class="hint" id="cycleSpeedHint">Alt+S 在 1、1.25、1.5 和 2 倍之间切换。常规倍速会自动保存。</p>
+              </div>
+            </section>
+          </div>
+
+          <!-- ================= 快捷键 ================= -->
+          <div class="view view-hotkeys">
+            <div class="view-head">
+              <h1>全局快捷键</h1>
+              <p>点击键位后按下按键或鼠标侧键。录组合侧键时，先按住右键再按侧键。按 Esc 取消录制。</p>
+            </div>
+
+            <div id="hkState" class="hotkey-status"></div>
+
+            <section class="tile">
+              <div class="tile-head">
+                <span class="tile-icon"><svg class="glyph"><use href="#p-keyboard"></use></svg></span>
+                <div class="tile-heading">
+                  <h2>键盘与鼠标</h2>
+                </div>
+                <button id="btnResetHk" class="compact head-button">恢复默认</button>
+              </div>
+              <div class="tile-body">
+                <div id="hkList" class="hotkey-list"></div>
+                <details class="option-hint"><summary>快捷键和游戏按键冲突时</summary>
+                  <p>单键、侧键和两个倍速动作会同时传给游戏。可以换成游戏里较少用的键。其他组合键由助手独占。</p>
+                </details>
+              </div>
+            </section>
+
+            <section class="tile">
+              <div class="tile-head">
+                <span class="tile-icon"><svg class="glyph"><use href="#p-compass"></use></svg></span>
+                <div class="tile-heading">
+                  <h2>手柄快捷键</h2>
+                </div>
+                <button id="btnResetGp" class="compact head-button">恢复默认</button>
+              </div>
+              <div class="tile-body">
+                <label class="option" for="setGamepadEnabled">
+                  <span class="option-text"><strong>启用手柄快捷键</strong><small id="gamepadStatus" role="status">正在检测手柄…</small></span>
+                  <span class="toggle"><input type="checkbox" id="setGamepadEnabled" /></span>
+                </label>
+                <div class="pad-body">
+                  <canvas id="gpDisc" class="pad-dial"></canvas>
+                  <div id="gpList" class="hotkey-list pad-list"></div>
+                </div>
+                <p class="hint">按住左摇杆（PS 的 L3 / Xbox 的 LS）打开圆盘，推右摇杆选择动作，回中执行。提前松开左摇杆可取消。「长按加速」在推到该方向时开始，离开方向或松开左摇杆即恢复。</p>
+              </div>
+            </section>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <dialog class="upgrade-dialog" id="updateDialog" aria-labelledby="updateTitle">
+      <header class="upgrade-head">
+        <h2 id="updateTitle">软件更新</h2>
+        <button id="btnUpdateClose" class="compact plain" type="button" autofocus>关闭</button>
+      </header>
+      <div class="upgrade-body">
+        <div class="upgrade-status" role="status">
+          <p id="updateStatus">尚未检查更新</p>
+          <p id="updateMessage" class="upgrade-message"></p>
+          <p id="updateHint" class="upgrade-hint"></p>
+        </div>
+        <dl class="upgrade-facts">
+          <div><dt>当前版本</dt><dd id="updateCurrentVersion">—</dd></div>
+          <div><dt>最新版本</dt><dd id="updateLatestVersion">—</dd></div>
+          <div><dt>版本类型</dt><dd id="updateMode">—</dd></div>
+          <div><dt>下载大小</dt><dd id="updateSize">—</dd></div>
+        </dl>
+        <div id="updateTransfer" class="upgrade-progress" hidden>
+          <progress id="updateProgress" aria-label="下载进度" aria-describedby="updateProgressText"></progress>
+          <p id="updateProgressText"></p>
+        </div>
+        <section id="updateNotes" class="upgrade-notes" aria-labelledby="updateNotesTitle" hidden>
+          <h3 id="updateNotesTitle">更新说明</h3>
+          <p id="updateNotesText" class="upgrade-notes-text" tabindex="0"></p>
+        </section>
+      </div>
+      <footer class="upgrade-actions">
+        <button id="btnUpdateReleases" class="plain" type="button">打开官方发布页</button>
+        <button id="btnUpdateAction" class="solid" type="button">检查更新</button>
+      </footer>
+    </dialog>
+
+    <div id="toast" role="status"></div>
+    <!-- 手柄卡片的圆盘参考图与浮窗用同一套画法，绘制代码见 src/ui/dial/render.js -->
+    <script src="../dial/render.js"></script>
+    <script src="panel.js"></script>
+  </body>
+</html>
