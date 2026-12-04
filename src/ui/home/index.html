@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self';"
+    />
+    <title>鸣潮跟跑助手</title>
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <!-- 按钮图标全部内联为 SVG：emoji 的字号、颜色、基线随系统字体变化，
+         浮窗缩到最小的时候也会糊掉。脚本只负责切 class，不再往按钮里塞字符。 -->
+    <svg class="glyph-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="h-link" viewBox="0 0 24 24"><path d="M9.8 14.2a4.5 4.5 0 0 0 6.4 0l2.6-2.6a4.5 4.5 0 1 0-6.4-6.4l-1.3 1.3" /><path d="M14.2 9.8a4.5 4.5 0 0 0-6.4 0l-2.6 2.6a4.5 4.5 0 1 0 6.4 6.4l1.3-1.3" /></symbol>
+      <symbol id="h-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1" /><circle cx="12" cy="12" r="7.4" /><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.9 1.9M17.3 17.3l1.9 1.9M19.2 4.8l-1.9 1.9M6.7 17.3l-1.9 1.9" /></symbol>
+      <symbol id="h-min" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+      <symbol id="h-close" viewBox="0 0 24 24"><path d="M6.2 6.2l11.6 11.6M17.8 6.2L6.2 17.8" /></symbol>
+      <symbol id="h-play" viewBox="0 0 24 24"><path d="M7.5 4.5l12 7.5-12 7.5z" /></symbol>
+      <symbol id="h-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></symbol>
+      <symbol id="h-volume" viewBox="0 0 24 24"><path d="M3.8 9.2h3.4L11.8 5v14L7.2 14.8H3.8z" /><path d="M15.2 9.4a3.4 3.4 0 0 1 0 5.2M17.9 6.8a7.2 7.2 0 0 1 0 10.4" /></symbol>
+      <symbol id="h-mute" viewBox="0 0 24 24"><path d="M3.8 9.2h3.4L11.8 5v14L7.2 14.8H3.8z" /><path d="M16 10l5 4M21 10l-5 4" /></symbol>
+      <symbol id="h-video" viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="13" height="11" rx="2" /><path d="M15.5 11.5l6-3v7l-6-3z" /></symbol>
+    </svg>
+
+    <div id="app">
+      <header id="titlebar">
+        <div class="logo"><span class="pip"></span><span class="label-name">跟跑助手</span></div>
+        <div class="video-title" id="videoTitle"></div>
+        <div class="toolbar-group">
+          <select id="layoutSelect" class="dropdown layout-choice concealed" aria-label="视频小地图布局" title="视频小地图布局"></select>
+          <select id="partSelect" class="dropdown concealed" title="分 P"></select>
+          <button id="btnLink" class="titlebar" title="换视频（粘贴链接）"><svg class="glyph"><use href="#h-link"></use></svg></button>
+          <button id="btnSettings" class="titlebar" title="打开启动器（全部设置）"><svg class="glyph"><use href="#h-gear"></use></svg></button>
+          <span class="titlebar-divider"></span>
+          <button id="btnMin" class="titlebar" title="最小化"><svg class="glyph"><use href="#h-min"></use></svg></button>
+          <button id="btnClose" class="titlebar critical" title="关闭浮窗"><svg class="glyph"><use href="#h-close"></use></svg></button>
+        </div>
+      </header>
+
+      <div id="urlbar">
+        <input id="urlInput" type="text" spellcheck="false" placeholder="粘贴 B 站链接 / BV 号，回车载入" />
+        <button id="btnLoad" class="solid">载入</button>
+      </div>
+
+      <main id="stage">
+        <div id="placeholder">
+          <div class="placeholder-icon"><svg class="glyph"><use href="#h-video"></use></svg></div>
+          <p aria-live="polite">粘贴一个 B 站攻略视频链接</p>
+          <span id="placeholderHint">支持 BV 号、av 号、b23.tv 短链、带分 P 的链接</span>
+          <div id="loadActions" hidden>
+            <button id="btnRetry" class="solid" type="button">重试</button>
+            <button id="btnBrowser" class="plain" type="button" hidden>在浏览器打开</button>
+          </div>
+        </div>
+
+        <div id="calib" class="concealed">
+          <div id="calibBox" class="ruler-box">
+            <span class="ruler-tag">小地图圆心</span>
+          </div>
+          <div class="ruler-track">
+            <span id="calibHint">把圆环大致套住视频里的小地图，滚轮调大小</span>
+            <span id="calibSize">—</span>
+            <button id="calibCancel" class="plain">取消</button>
+            <button id="calibOk" class="solid">完成</button>
+          </div>
+        </div>
+      </main>
+
+      <footer id="controls">
+        <button id="btnPlay" class="play-toggle" title="播放 / 暂停">
+          <svg class="glyph glyph-play"><use href="#h-play"></use></svg>
+          <svg class="glyph glyph-pause"><use href="#h-pause"></use></svg>
+        </button>
+        <span id="timeText" class="clock">00:00 / 00:00</span>
+        <div id="progress" class="meter"><div id="bar" class="strip"></div><div id="knob" class="handle"></div></div>
+        <button id="btnSpeed" class="compact-btn" title="倍速">1.0×</button>
+        <button id="btnMute" class="compact-btn" title="静音">
+          <svg class="glyph glyph-volume"><use href="#h-volume"></use></svg>
+          <svg class="glyph glyph-mute"><use href="#h-mute"></use></svg>
+        </button>
+      </footer>
+
+      <div id="grip" title="拖动调整大小"></div>
+      <div id="toast"></div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
