@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>方位标记</title>
+  <style>
+    html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: transparent;
+      user-select: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    body.repositioning {
+      cursor: move;
+      -webkit-app-region: drag;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="cv"></canvas>
+  <script src="needle.js"></script>
+</body>
+</html>
