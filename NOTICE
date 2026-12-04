@@ -1,0 +1,81 @@
+鸣潮跟跑助手（WWA）
+SPDX-License-Identifier: GPL-3.0-only
+
+一、来源与版权
+--------------
+
+本程序是下列项目的衍生作品：
+
+    GIFA / GI-Follow-Assist（原神跟跑助手）
+    Copyright (c) 2026 FinalLawer
+    https://github.com/FinalLawer/GIFA
+    SPDX-License-Identifier: GPL-3.0-only
+
+原始代码与原始资源按 GNU General Public License 第 3 版（仅第 3 版）
+授权。依据 GPLv3 第 5 条，本衍生版本同样以 GPL-3.0-only 分发，
+并完整保留上述原始版权声明。本声明不构成对原始项目的任何权利主张。
+
+原始项目曾于历史版本提供 MIT 授权，相关事实与条款保存在
+LICENSES/MIT-legacy.txt，作为历史记录原样保留。
+
+二、本版本的主要修改
+--------------------
+
+相对于上游版本，本衍生版本做了以下改动：
+
+1. 目录与模块重组。原单层模块拆为 bootstrap / bridge / input / ui /
+   update / vision / compat 七层，文件按职责重新命名与归位。
+2. 重写小地图方位识别。原实现基于青色标记的形状特征；本版本改为
+   金色通道分离（min(R,G) − B）配合环带空腔直方图，并以双判据交叉
+   验证，算法、参数与代码均为重新编写。
+3. 重写全部源码注释与模块说明。
+4. 重写项目文档、构建说明与发行标识。
+5. 调整产品名称、窗口标题与界面文案。
+6. 重写源码标识符体系。概念命名整体替换（bearing→heading、
+   disc→dial、overlay→hud、guest→peer、part→segment、
+   immersion→cinema、danmaku→barrage 等），动词前缀体系统一
+   换装（wire→link、paint→compose、render→paint、fit→settle、
+   sync→mirror、analyze→inspect 等）；模块内函数定义按名重排，
+   多变量声明拆分，字面量与排版规范化。对外导出的属性名与
+   IPC 频道名保持不变，以保证与界面层和原生更新器的兼容。
+7. 重写界面层。样式表改用自有主题变量体系（--canvas、--ink、
+   --brand、--rule 等）与自有类名体系，声明书写顺序按统一规范
+   排列；内联 SVG 图标全部重新绘制，方位示意图的渐变与几何同步
+   重做；页面骨架、注释与分区说明一并重写。
+
+三、许可义务
+------------
+
+本程序为自由软件：你可以依据自由软件基金会发布的 GNU 通用公共许可
+协议第 3 版（仅第 3 版）条款再分发和修改。
+
+本程序按「现状」提供，不附带任何担保，包括但不限于可销售性与特定
+用途适用性的默示担保。详见 LICENSE。
+
+分发本程序或其修改版本时，须同时提供对应的完整源码（含 src/、
+scripts/、build/、package.json 与 package-lock.json），并保留本文件
+与 LICENSE。
+
+四、第三方组件
+--------------
+
+第三方组件各自保留原有版权与许可，不因本项目的许可而改变：
+
+    Electron / Chromium         MIT 及各自附带声明
+    uiohook-napi                MIT
+    libUIOHook                  LGPL-3.0-or-later
+
+相关许可正文与源码获取说明随发行包放在 resources/licenses/ 下
+（LICENSE.electron.txt、LICENSES.chromium.html、LGPL-3.0.txt、
+libuiohook-NOTICE.txt）。各 npm 依赖的许可声明保留在对应模块目录内。
+
+五、其他
+--------
+
+本程序为个人制作的辅助工具，与库洛游戏、哔哩哔哩均无关联。
+不包含游戏客户端文件，不读取或修改游戏内存，不向游戏进程注入。
+
+功能所需的管理员权限仅用于注册全局热键（Windows UIPI 机制所限）。
+
+绿色版的数据保存在程序目录 data\；安装版保存在
+%APPDATA%\鸣潮跟跑助手\。卸载安装版默认保留设置与标定。
